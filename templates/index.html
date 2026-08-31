@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBATU Results</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+    --bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#687386;
+    --border:#e7eaf0;--primary:#315efb;--primary-dark:#2349d8;
+    --success:#16803c;--success-bg:#e8f8ee;--danger:#c62828;
+    --danger-bg:#ffebeb;--warning:#9a6b00;--warning-bg:#fff7df;
+    --shadow:0 8px 30px rgba(25,39,75,.07);--radius:18px
+}
+body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+.page{width:min(1120px,calc(100% - 28px));margin:auto;padding:28px 0 50px}
+.top{text-align:center;margin-bottom:24px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:27px}
+.brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--primary);color:#fff}
+.subtitle{color:var(--muted);margin:8px 0 0;font-size:14px}
+.search-card,.student-card,.stat,.analytics,.subject{
+    background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)
+}
+.search-card{border-radius:var(--radius);padding:22px;margin-bottom:20px}
+.search-title{margin:0 0 5px;font-size:18px}
+.search-help{margin:0 0 16px;color:var(--muted);font-size:13px}
+.search-form{display:flex;gap:10px}
+.search-input{
+    min-width:0;flex:1;border:1px solid #d7dce5;border-radius:12px;
+    padding:14px 15px;font-size:16px;outline:none
+}
+.search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(49,94,251,.11)}
+.search-button{
+    border:0;border-radius:12px;padding:0 22px;background:var(--primary);
+    color:#fff;font-size:15px;font-weight:700;cursor:pointer
+}
+.search-button:hover{background:var(--primary-dark)}
+.error{
+    background:var(--danger-bg);color:var(--danger);border:1px solid #ffd0d0;
+    border-radius:14px;padding:15px 17px;margin-bottom:20px;font-weight:600
+}
+.student-card{border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.student-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.student-name{margin:0;font-size:clamp(22px,4vw,31px);letter-spacing:-.6px;line-height:1.15}
+.student-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:var(--muted);font-size:14px}
+.student-meta strong{color:var(--text)}
+.result-pill{flex-shrink:0;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px}
+.pass{color:var(--success);background:var(--success-bg)}
+.fail{color:var(--danger);background:var(--danger-bg)}
+.other{color:var(--warning);background:var(--warning-bg)}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{border-radius:16px;padding:18px}
+.stat-label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.stat-value{margin-top:7px;font-size:25px;font-weight:850}
+.analytics{border-radius:18px;padding:20px;margin-bottom:22px}
+.analytics-head{display:flex;justify-content:space-between;gap:15px;align-items:center}
+.analytics-title{margin:0;font-size:19px}
+.analytics-sub{margin:4px 0 0;color:var(--muted);font-size:12px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+.count{
+    border:1px solid var(--border);border-radius:13px;padding:14px;background:#fafbfc
+}
+.count-label{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.count-value{font-size:24px;font-weight:850;margin-top:4px}
+.count.failed .count-value{color:var(--danger)}
+.count.passed .count-value{color:var(--success)}
+.grade-title{font-size:13px;font-weight:800;margin:16px 0 10px}
+.grade-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.grade-label{width:28px;font-weight:800;font-size:12px}
+.bar-bg{height:9px;flex:1;background:#edf0f5;border-radius:99px;overflow:hidden}
+.bar{
+    height:100%;background:var(--primary);border-radius:99px;
+    width:calc(var(--pct) * 1%)
+}
+.grade-number{width:25px;text-align:right;font-size:12px;color:var(--muted);font-weight:700}
+.section-title{margin:28px 2px 12px;font-size:19px}
+.subjects{display:grid;gap:12px}
+.subject{border-radius:16px;overflow:hidden}
+.subject-main{padding:18px}
+.subject-heading{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+.subject-name{margin:0;font-size:16px;line-height:1.35}
+.subject-code{margin-top:5px;color:var(--muted);font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.grade-box{min-width:52px;text-align:center;border-radius:11px;padding:8px 9px;font-weight:850;background:#eef2ff;color:#3146a8}
+.grade-box.failed{background:var(--danger-bg);color:var(--danger)}
+.mark-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.mark{border:1px solid var(--border);border-radius:11px;padding:10px;background:#fafbfc}
+.mark-label{color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.mark-value{margin-top:4px;font-size:15px;font-weight:750}
+.derived-note{display:block;margin-top:4px;font-size:9px;color:var(--muted);font-weight:500}
+.subject-footer{
+    border-top:1px solid var(--border);padding:12px 18px;display:flex;
+    flex-wrap:wrap;gap:10px 22px;color:var(--muted);font-size:13px
+}
+.subject-footer strong{color:var(--text)}
+.footer{text-align:center;color:#8a94a6;font-size:12px;margin-top:28px}
+
+/* V5 improvements */
+.student-actions{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:9px;
+    flex-shrink:0;
+}
+.download-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:40px;
+    padding:0 14px;
+    border-radius:11px;
+    background:var(--primary);
+    color:#fff;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    border:1px solid var(--primary);
+}
+.download-button:hover{
+    background:var(--primary-dark);
+    border-color:var(--primary-dark);
+}
+.counts.four{
+    grid-template-columns:repeat(4,1fr);
+    margin-bottom:0;
+}
+
+/* V4 subject-wise table */
+.subject-table-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    border-radius:16px;
+    overflow:hidden;
+}
+.table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+.subject-table{
+    width:100%;
+    min-width:900px;
+    border-collapse:collapse;
+    font-size:13px;
+}
+.subject-table th{
+    background:#f7f8fb;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.25;
+    text-transform:uppercase;
+    letter-spacing:.45px;
+    font-weight:850;
+    padding:13px 10px;
+    border-bottom:1px solid var(--border);
+    text-align:center;
+    white-space:nowrap;
+}
+.subject-table th:first-child{
+    text-align:left;
+    min-width:245px;
+}
+.subject-table td{
+    padding:14px 10px;
+    border-bottom:1px solid var(--border);
+    text-align:center;
+    white-space:nowrap;
+    font-weight:650;
+}
+.subject-table tbody tr:last-child td{border-bottom:0}
+.subject-table tbody tr:hover{background:#fafbff}
+.subject-cell{
+    text-align:left !important;
+    white-space:normal !important;
+}
+.subject-name{
+    color:var(--text);
+    font-size:13px;
+    font-weight:800;
+    line-height:1.3;
+}
+.subject-code{
+    margin-top:4px;
+    color:var(--muted);
+    font-size:10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.table-grade{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:34px;
+    padding:5px 7px;
+    border-radius:8px;
+    background:var(--success-bg);
+    color:var(--success);
+    font-weight:850;
+    font-size:11px;
+}
+.table-grade-fail{
+    background:var(--danger-bg);
+    color:var(--danger);
+}
+.failed-row{background:rgba(198,40,40,.025)}
+.failed-row:hover{background:rgba(198,40,40,.05)!important}
+.calc-mark{
+    color:var(--muted);
+    font-size:10px;
+    margin-left:2px;
+}
+.table-note{
+    border-top:1px solid var(--border);
+    padding:11px 14px;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.45;
+}
+.table-note strong{color:var(--text)}
+
+@media(max-width:760px){
+    .student-actions{width:100%;align-items:stretch}
+    .download-button{width:100%}
+    .counts.four{grid-template-columns:repeat(2,1fr)}
+    .subject-table-card{border-radius:14px}
+    .subject-table{min-width:920px}
+    .page{width:min(100% - 18px,1120px);padding-top:18px}
+    .search-form{flex-direction:column}.search-button{height:48px}
+    .student-top{flex-direction:column}.summary{grid-template-columns:repeat(2,1fr)}
+    .counts{grid-template-columns:repeat(3,1fr)}.mark-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:420px){
+    .counts{gap:6px}.count{padding:11px}.count-value{font-size:21px}
+    .mark-grid{grid-template-columns:1fr 1fr}
+}
+
+.upload-success{
+    background:var(--success-bg);color:var(--success);border:1px solid #c9efd8;
+    border-radius:14px;padding:15px 17px;margin-bottom:20px;font-weight:600
+}
+.search-input[type="file"]{padding:10px 12px}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header class="top">
+    <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div>DBATU Results</div>
+    </div>
+    <p class="subtitle">
+{% if exam %}
+    {{ exam.program or "Bachelor of Technology" }}{% if exam.semester is not none %} · Semester {{ exam.semester }}{% endif %}{% if exam.session %} · {{ exam.session }}{% endif %}{% if exam.exam_type %} · {{ exam.exam_type }}{% endif %}
+{% else %}
+    Upload a DBATU result PDF to begin
+{% endif %}
+</p>
+</header>
+
+<section class="search-card">
+    <h2 class="search-title">📄 Upload General Result PDF</h2>
+    <p class="search-help">Upload a DBATU Institute Record PDF. The app will analyse its subjects and student records automatically.</p>
+    <form class="search-form" method="POST" action="{{ url_for('upload_result_pdf') }}" enctype="multipart/form-data">
+        <input class="search-input" type="file" name="pdf_file" accept="application/pdf" required>
+        <button class="search-button" type="submit">Analyse PDF</button>
+    </form>
+</section>
+
+{% if upload_info %}
+<div class="upload-success">✓ Analysed <strong>{{ upload_info.filename }}</strong> — {{ upload_info.students }} students, {{ upload_info.subjects }} subjects, {{ upload_info.pages }} pages. You can now search by PRN or Seat Number.</div>
+{% endif %}
+{% if upload_error %}
+<div class="error">⚠ {{ upload_error }}</div>
+{% endif %}
+
+<section class="search-card" style="margin-top:16px">
+    <h2 class="search-title">🗂 Result Records</h2>
+    <p class="search-help">Previously analysed PDFs stay available here. Choose which result record the search box should use.</p>
+    {% if datasets %}
+    <div style="display:grid;gap:9px">
+    {% for d in datasets %}
+      {% set dd = d.data_json|from_json %}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-radius:13px;padding:12px;background:#fafbfc">
+        <div style="min-width:0">
+          <div style="font-weight:800">{{ d.filename }}{% if d.id == active_id %} <span style="color:var(--success);font-size:11px">· ACTIVE</span>{% endif %}</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:3px">{{ dd.students|length }} students · {{ dd.subjects|length }} subjects · {{ dd.summary.pages if dd.summary else 0 }} pages</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-shrink:0">
+          {% if d.id != active_id %}<form method="POST" action="{{ url_for('use_dataset', dataset_id=d.id) }}"><button class="download-button" type="submit">Use</button></form>{% endif %}
+          <form method="POST" action="{{ url_for('remove_dataset', dataset_id=d.id) }}" onsubmit="return confirm('Delete this result record?');"><button class="download-button" type="submit" style="background:var(--danger);border-color:var(--danger)">Delete</button></form>
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+    {% else %}
+      <div class="search-help" style="margin:0">No analysed result PDFs yet.</div>
+    {% endif %}
+</section>
+
+<section class="search-card">
+    <h2 class="search-title">Find your result</h2>
+    <p class="search-help">Enter your PRN or Seat Number to view your personalized result.</p>
+    <form class="search-form" method="POST">
+        <input class="search-input" type="text" name="query"
+               placeholder="Enter PRN or Seat Number" autocomplete="off" required>
+        <button class="search-button" type="submit">Check Result</button>
+    </form>
+</section>
+
+{% if searched and not student %}
+<div class="error">🔍 No student found. Please check the PRN or Seat Number and try again.</div>
+{% endif %}
+
+{% if student %}
+
+<section class="student-card">
+    <div class="student-top">
+        <div>
+            <h1 class="student-name">{{ student.name }}</h1>
+            <div class="student-meta">
+                <span><strong>PRN:</strong> {{ student.prn }}</span>
+                {% if student._display_institute_code %}
+                <span><strong>Institute Code:</strong> {{ student._display_institute_code }}</span>
+                {% endif %}
+                {% if student.institute %}
+                <span><strong>Institute:</strong> {{ student.institute }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="student-actions">
+            {% if student.result == "PASS" %}
+                <div class="result-pill pass">✓ PASS</div>
+            {% elif student.result == "FAIL" %}
+                <div class="result-pill fail">✕ FAIL</div>
+            {% else %}
+                <div class="result-pill other">{{ student.result }}</div>
+            {% endif %}
+
+            <a class="download-button" href="{{ url_for('download_result', prn=student.prn) }}">
+                ⬇ Download PDF
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="summary">
+    <div class="stat">
+        <div class="stat-label">SGPA</div>
+        <div class="stat-value">{{ student.sgpa if student.sgpa is not none else "—" }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Total Marks</div>
+        <div class="stat-value">{{ student.total_marks|int if student.total_marks is not none else "—" }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Grade Points</div>
+        <div class="stat-value">{{ student.total_grade_points if student.total_grade_points is not none else "—" }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Credits</div>
+        <div class="stat-value">{{ student.credits_reported if student.credits_reported is not none else "—" }}</div>
+    </div>
+</section>
+
+{% set analytics = student._analytics %}
+
+<section class="analytics">
+    <div class="analytics-head">
+        <div>
+            <h2 class="analytics-title">📊 Result Analysis</h2>
+            <p class="analytics-sub">Calculated from the subjects parsed from the university result record.</p>
+        </div>
+    </div>
+
+    <div class="counts four">
+        <div class="count">
+            <div class="count-label">Subjects</div>
+            <div class="count-value">{{ analytics.subject_count }}</div>
+        </div>
+        <div class="count passed">
+            <div class="count-label">Passed</div>
+            <div class="count-value">{{ analytics.passed }}</div>
+        </div>
+        <div class="count failed">
+            <div class="count-label">Failed</div>
+            <div class="count-value">{{ analytics.failed }}</div>
+        </div>
+        <div class="count">
+            <div class="count-label">AU / Non-numeric</div>
+            <div class="count-value">{{ analytics.au }}</div>
+        </div>
+    </div>
+</section>
+
+<h2 class="section-title">📚 Subject-wise Result</h2>
+
+<section class="subject-table-card">
+    <div class="table-scroll">
+        <table class="subject-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Credit</th>
+                    <th>ESE</th>
+                    <th>CA<br>Internal</th>
+                    <th>Mid<br>Internal</th>
+                    <th>Internal<br>Total</th>
+                    <th>Total</th>
+                    <th>Grade</th>
+                    <th>Grade<br>Point</th>
+                    <th>Weighted<br>GP</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for subject in student.subjects %}
+                {% set grade = subject.grade.grade if subject.grade else "" %}
+                {% set marks = subject.marks or {} %}
+                <tr class="{% if grade == 'FF' %}failed-row{% endif %}">
+                    <td class="subject-cell">
+                        <div class="subject-name">{{ subject.name }}</div>
+                        <div class="subject-code">{{ subject.code }}</div>
+                    </td>
+                    <td>{{ subject.credit if subject.credit is not none else "—" }}</td>
+                    <td>
+                        {% if marks.ese is not none %}
+                            {{ marks.ese|int }}{% if marks.ese_max %}/{{ marks.ese_max|int }}{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ marks.ca_internal|int if marks.ca_internal is not none else "—" }}</td>
+                    <td>{{ marks.mid_internal|int if marks.mid_internal is not none else "—" }}</td>
+                    <td>
+                        {% if marks._display_internal_total is not none %}
+                            {{ marks._display_internal_total|int }}{% if marks._internal_total_derived %}<span class="calc-mark">*</span>{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ marks.total|int if marks.total is not none else "—" }}</td>
+                    <td>
+                        <span class="table-grade {% if grade == 'FF' %}table-grade-fail{% endif %}">
+                            {{ grade if grade else "—" }}
+                        </span>
+                    </td>
+                    <td>{{ subject.grade.grade_point if subject.grade and subject.grade.grade_point is not none else "—" }}</td>
+                    <td>{{ subject.grade.weighted_grade_point if subject.grade and subject.grade.weighted_grade_point is not none else "—" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="footer">
+    DBATU Institute Result Record · Page {{ student.source_page }}
+</div>
+
+{% endif %}
+</div>
+</body>
+</html>
